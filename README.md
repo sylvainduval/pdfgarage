@@ -1,30 +1,47 @@
 # pdfgarage
 
-A command-line toolkit for manipulating PDF files, written in Rust.
+A command-line toolkit for manipulating PDF files, written in Rust — with optional Dolphin (KDE) file manager integration.
 
 ## Features
 
 - ✅ **merge** — Merge all PDFs in a folder into a single file
+- ✅ **Dolphin integration** — Right-click a folder → **PDF Garage > Merge**
 - 🔜 More commands coming (split, rotate, extract, compress...)
 
 ## Requirements
 
-- Rust 1.85 or later (`rustc --version` to check)
-- Cargo
+- Rust 1.85 or later (`rustc --version` to check) — only needed to build from source
+- Cargo — only needed to build from source
 
 ## Installation
 
-Clone the repository and build in release mode:
+### Option A — Debian package (recommended, includes Dolphin integration)
+
+Build the `.deb` package:
 
 ```bash
-git clone <repo-url>
-cd pdfgarage
-cargo build --release
+cargo install cargo-deb   # one-time setup
+cargo deb
 ```
 
-The compiled binary is located at `target/release/pdfgarage`. You can copy it somewhere in your `PATH` to use it anywhere:
+The package is generated at `target/debian/pdfgarage_0.1.0-1_amd64.deb`. Install it with:
 
 ```bash
+sudo apt reinstall ./target/debian/pdfgarage_0.1.0-1_amd64.deb
+```
+
+Using `apt reinstall ./file.deb` (rather than `dpkg -i`) is recommended: it also pulls in recommended packages such as `libnotify-bin`, which powers the desktop notification shown after a merge from Dolphin.
+
+To uninstall:
+
+```bash
+sudo apt purge pdfgarage
+```
+
+### Option B — Build the binary only (no Dolphin integration)
+
+```bash
+cargo build --release
 sudo cp target/release/pdfgarage /usr/local/bin/
 ```
 
@@ -42,26 +59,26 @@ pdfgarage --help
 pdfgarage merge --help
 ```
 
-### Merging PDFs
+### Merging PDFs from the command line
 
 The `merge` command takes a directory as an argument and merges all `.pdf` files it contains (sorted alphabetically) into a single document.
 
 **With the default output name** (creates `merged.pdf` in the current directory):
 
 ```bash
-pdfgarage merge /home/me/Documents/invoices
+pdfgarage merge /home/sylvain/Documents/invoices
 ```
 
 **Specifying the output file:**
 
 ```bash
-pdfgarage merge /home/me/Documents/invoices --output /home/me/Documents/invoices-2026.pdf
+pdfgarage merge /home/sylvain/Documents/invoices --output /home/sylvain/Documents/invoices-2026.pdf
 ```
 
 Or with the `-o` shortcut:
 
 ```bash
-pdfgarage merge /home/me/Documents/invoices -o invoices-2026.pdf
+pdfgarage merge /home/sylvain/Documents/invoices -o invoices-2026.pdf
 ```
 
 ### Concrete example
@@ -69,12 +86,23 @@ pdfgarage merge /home/me/Documents/invoices -o invoices-2026.pdf
 ```bash
 $ pdfgarage merge ~/Documents/report
 3 PDF file(s) found:
-  - /home/me/Documents/report/01-intro.pdf
-  - /home/me/Documents/report/02-analysis.pdf
-  - /home/me/Documents/report/03-conclusion.pdf
+  - /home/sylvain/Documents/report/01-intro.pdf
+  - /home/sylvain/Documents/report/02-analysis.pdf
+  - /home/sylvain/Documents/report/03-conclusion.pdf
 
 Merged PDF created: merged.pdf
 ```
+
+### Merging PDFs from Dolphin
+
+If installed via the `.deb` package, right-clicking any folder in Dolphin shows a **PDF Garage** submenu with a **Merge** entry.
+
+Behavior:
+
+- All PDFs inside the selected folder are merged.
+- The resulting file is created **next to** the folder (i.e. in its parent directory), not inside it — named after the folder, e.g. selecting `~/Documents/test/` creates `~/Documents/test.pdf`.
+- If a file with that name already exists, a numeric suffix is appended automatically: `test-1.pdf`, `test-2.pdf`, and so on.
+- A desktop notification confirms success or reports failure (requires `libnotify-bin`).
 
 ## Important notes
 
@@ -89,12 +117,17 @@ The project follows a modular architecture to make it easy to add new commands:
 ```
 pdfgarage/
 ├── Cargo.toml
-└── src/
-    ├── main.rs           # entry point, command dispatch
-    ├── cli.rs             # argument definitions (clap)
-    └── commands/
-        ├── mod.rs
-        └── merge.rs       # "merge" command logic
+├── src/
+│   ├── main.rs           # entry point, command dispatch
+│   ├── cli.rs             # argument definitions (clap)
+│   └── commands/
+│       ├── mod.rs
+│       └── merge.rs       # "merge" command logic
+└── debian/                 # Debian packaging (cargo-deb)
+    ├── postinst
+    ├── postrm
+    ├── pdfgarage-merge-dolphin.sh   # Dolphin wrapper script (merge)
+    └── pdfgarage-folders.desktop    # Dolphin service menu (folder actions)
 ```
 
 To add a new command:
@@ -104,10 +137,18 @@ To add a new command:
 3. Add the corresponding variant to the `Commands` enum in `src/cli.rs`
 4. Add the matching arm in `main.rs`
 
+To add Dolphin integration for a new command, see `debian/pdfgarage-folders.desktop` (for folder-based actions) as a template — a similar `pdfgarage-files.desktop` should be created for actions targeting a single PDF file (`MimeType=application/pdf`), sharing the same `X-KDE-Submenu=PDF Garage` so it appears in the same dropdown.
+
 ### Testing without building a release binary
 
 ```bash
 cargo run -- merge /path/to/folder -o output.pdf
+```
+
+### Testing the Dolphin wrapper script directly
+
+```bash
+/usr/bin/pdfgarage-merge-dolphin.sh /path/to/folder
 ```
 
 ## License

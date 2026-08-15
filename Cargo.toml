@@ -2,8 +2,31 @@
 name = "pdfgarage"
 version = "0.1.0"
 edition = "2024"
+description = "A command-line toolkit for manipulating PDF files"
+license = "MIT"
+authors = ["Sylvain Duval <sylv1duval@gmail.com>"]
 
 [dependencies]
 lopdf = "0.44"
 clap = { version = "4", features = ["derive"] }
 anyhow = "1.0.104"
+
+[package.metadata.deb]
+maintainer = "Sylvain Duval <sylv1duval@gmail.com>"
+copyright = "2026, Sylvain Duval"
+extended-description = """\
+pdfgarage is a command-line toolkit for manipulating PDF files, \
+with Dolphin file manager integration for merging PDFs from the \
+right-click context menu."""
+depends = "$auto"
+recommends = "libnotify-bin"
+section = "utils"
+priority = "optional"
+maintainer-scripts = "debian"
+assets = [
+    ["target/release/pdfgarage", "usr/bin/", "755"],
+    ["debian/pdfgarage-merge-dolphin.sh", "usr/bin/", "755"],
+    ["debian/pdfgarage-merge.desktop", "usr/share/kio/servicemenus/", "644"],
+    ["debian/pdfgarage-merge.desktop", "usr/share/kservices5/ServiceMenus/", "644"],
+    ["README.md", "usr/share/doc/pdfgarage/README.md", "644"],
+]

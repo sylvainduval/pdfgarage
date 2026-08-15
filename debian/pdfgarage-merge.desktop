@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+MimeType=inode/directory;
+Actions=pdfgarageMerge;
+X-KDE-Priority=TopLevel
+X-KDE-Submenu=PDF Garage
+Icon=application-pdf
+
+[Desktop Action pdfgarageMerge]
+Name=Merge
+Icon=application-pdf
+Exec=/usr/bin/pdfgarage-merge-dolphin.sh %f
