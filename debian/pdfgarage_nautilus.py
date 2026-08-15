@@ -1,6 +1,8 @@
+#!/usr/bin/env python3
 import gettext
-from urllib.parse import unquote, urlparse
 import subprocess
+from urllib.parse import unquote, urlparse
+
 from gi.repository import Nautilus, GObject
 
 gettext.bindtextdomain("pdfgarage", "/usr/share/locale")
