@@ -10,4 +10,4 @@ Icon=application-pdf
 [Desktop Action pdfgarageMerge]
 Name=Merge
 Icon=application-pdf
-Exec=/usr/bin/pdfgarage-merge-dolphin.sh %f
+Exec=/usr/bin/pdfgarage-merge-gui.sh "%f"

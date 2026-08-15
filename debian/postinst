@@ -7,5 +7,8 @@ fi
 if command -v kbuildsycoca5 >/dev/null 2>&1; then
     kbuildsycoca5 --noincremental >/dev/null 2>&1 || true
 fi
+if command -v nautilus >/dev/null 2>&1; then
+    nautilus -q >/dev/null 2>&1 || true
+fi
 
 exit 0

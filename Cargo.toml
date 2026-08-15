@@ -16,17 +16,19 @@ maintainer = "Sylvain Duval <sylv1duval@gmail.com>"
 copyright = "2026, Sylvain Duval"
 extended-description = """\
 pdfgarage is a command-line toolkit for manipulating PDF files, \
-with Dolphin file manager integration for merging PDFs from the \
-right-click context menu."""
+with file manager integration (Dolphin/KDE and Nautilus/GNOME) \
+for merging PDFs from the right-click context menu."""
 depends = "$auto"
 recommends = "libnotify-bin"
+suggests = "python3-nautilus"
 section = "utils"
 priority = "optional"
 maintainer-scripts = "debian"
 assets = [
     ["target/release/pdfgarage", "usr/bin/", "755"],
-    ["debian/pdfgarage-merge-dolphin.sh", "usr/bin/", "755"],
-    ["debian/pdfgarage-merge.desktop", "usr/share/kio/servicemenus/", "644"],
-    ["debian/pdfgarage-merge.desktop", "usr/share/kservices5/ServiceMenus/", "644"],
+    ["debian/pdfgarage-merge-gui.sh", "usr/bin/", "755"],
+    ["debian/pdfgarage-folders.desktop", "usr/share/kio/servicemenus/", "644"],
+    ["debian/pdfgarage-folders.desktop", "usr/share/kservices5/ServiceMenus/", "644"],
+    ["debian/pdfgarage_nautilus.py", "usr/share/nautilus-python/extensions/", "644"],
     ["README.md", "usr/share/doc/pdfgarage/README.md", "644"],
 ]

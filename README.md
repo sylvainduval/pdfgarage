@@ -1,11 +1,11 @@
 # pdfgarage
 
-A command-line toolkit for manipulating PDF files, written in Rust — with optional Dolphin (KDE) file manager integration.
+A command-line toolkit for manipulating PDF files, written in Rust — with optional file manager integration for both KDE (Dolphin) and GNOME (Nautilus).
 
 ## Features
 
 - ✅ **merge** — Merge all PDFs in a folder into a single file
-- ✅ **Dolphin integration** — Right-click a folder → **PDF Garage > Merge**
+- ✅ **File manager integration** — Right-click a folder → **PDF Garage > Merge** (Dolphin and Nautilus)
 - 🔜 More commands coming (split, rotate, extract, compress...)
 
 ## Requirements
@@ -15,7 +15,7 @@ A command-line toolkit for manipulating PDF files, written in Rust — with opti
 
 ## Installation
 
-### Option A — Debian package (recommended, includes Dolphin integration)
+### Option A — Debian package (recommended, includes file manager integration)
 
 Build the `.deb` package:
 
@@ -30,15 +30,23 @@ The package is generated at `target/debian/pdfgarage_0.1.0-1_amd64.deb`. Install
 sudo apt reinstall ./target/debian/pdfgarage_0.1.0-1_amd64.deb
 ```
 
-Using `apt reinstall ./file.deb` (rather than `dpkg -i`) is recommended: it also pulls in recommended packages such as `libnotify-bin`, which powers the desktop notification shown after a merge from Dolphin.
+Using `apt reinstall ./file.deb` (rather than `dpkg -i`) is recommended: it also pulls in recommended packages such as `libnotify-bin`, which powers the desktop notification shown after a merge from the file manager.
+
+**On GNOME/Nautilus**, the context menu additionally requires `python3-nautilus`, listed as a suggested (not required) package:
+
+```bash
+sudo apt install python3-nautilus
+```
+
+Without it, the Nautilus extension file is simply inert — nothing breaks, the menu just won't appear. On KDE/Dolphin, nothing extra is needed.
 
 To uninstall:
 
 ```bash
-sudo apt purge pdfgarage
+sudo apt remove pdfgarage
 ```
 
-### Option B — Build the binary only (no Dolphin integration)
+### Option B — Build the binary only (no file manager integration)
 
 ```bash
 cargo build --release
@@ -93,9 +101,9 @@ $ pdfgarage merge ~/Documents/report
 Merged PDF created: merged.pdf
 ```
 
-### Merging PDFs from Dolphin
+### Merging PDFs from the file manager
 
-If installed via the `.deb` package, right-clicking any folder in Dolphin shows a **PDF Garage** submenu with a **Merge** entry.
+If installed via the `.deb` package, right-clicking any folder shows a **PDF Garage** submenu with a **Merge** entry — on both Dolphin (KDE) and Nautilus (GNOME, requires `python3-nautilus`).
 
 Behavior:
 
@@ -126,8 +134,9 @@ pdfgarage/
 └── debian/                 # Debian packaging (cargo-deb)
     ├── postinst
     ├── postrm
-    ├── pdfgarage-merge-dolphin.sh   # Dolphin wrapper script (merge)
-    └── pdfgarage-folders.desktop    # Dolphin service menu (folder actions)
+    ├── pdfgarage-merge-gui.sh       # shared wrapper script (merge), used by both Dolphin and Nautilus
+    ├── pdfgarage-folders.desktop    # Dolphin service menu (folder actions)
+    └── pdfgarage_nautilus.py        # Nautilus extension (folder actions)
 ```
 
 To add a new command:
@@ -137,7 +146,10 @@ To add a new command:
 3. Add the corresponding variant to the `Commands` enum in `src/cli.rs`
 4. Add the matching arm in `main.rs`
 
-To add Dolphin integration for a new command, see `debian/pdfgarage-folders.desktop` (for folder-based actions) as a template — a similar `pdfgarage-files.desktop` should be created for actions targeting a single PDF file (`MimeType=application/pdf`), sharing the same `X-KDE-Submenu=PDF Garage` so it appears in the same dropdown.
+To add file manager integration for a new command:
+
+- **Dolphin**: see `debian/pdfgarage-folders.desktop` (for folder-based actions) as a template — a similar `pdfgarage-files.desktop` should be created for actions targeting a single PDF file (`MimeType=application/pdf`), sharing the same `X-KDE-Submenu=PDF Garage` so it appears in the same dropdown.
+- **Nautilus**: add a new `Nautilus.MenuItem` to the submenu built in `debian/pdfgarage_nautilus.py`, connected to a new handler that calls the corresponding wrapper script.
 
 ### Testing without building a release binary
 
@@ -145,10 +157,10 @@ To add Dolphin integration for a new command, see `debian/pdfgarage-folders.desk
 cargo run -- merge /path/to/folder -o output.pdf
 ```
 
-### Testing the Dolphin wrapper script directly
+### Testing the wrapper script directly
 
 ```bash
-/usr/bin/pdfgarage-merge-dolphin.sh /path/to/folder
+/usr/bin/pdfgarage-merge-gui.sh /path/to/folder
 ```
 
 ## License
