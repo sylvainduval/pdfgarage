@@ -8,6 +8,7 @@ X-KDE-Submenu=PDF Garage
 Icon=application-pdf
 
 [Desktop Action pdfgarageMerge]
-Name=Merge
+Name=Merge into single PDF file
+Name[fr]=Assembler en un seul fichier PDF
 Icon=application-pdf
 Exec=/usr/bin/pdfgarage-merge-gui.sh "%f"

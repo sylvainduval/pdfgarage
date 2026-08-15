@@ -1,0 +1,9 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Merge into single PDF file"
+msgstr "Assembler en un seul fichier PDF"
+
+msgid "Merge all PDFs in this folder"
+msgstr "Fusionner tous les PDF de ce dossier"

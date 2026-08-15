@@ -30,5 +30,6 @@ assets = [
     ["debian/pdfgarage-folders.desktop", "usr/share/kio/servicemenus/", "644"],
     ["debian/pdfgarage-folders.desktop", "usr/share/kservices5/ServiceMenus/", "644"],
     ["debian/pdfgarage_nautilus.py", "usr/share/nautilus-python/extensions/", "644"],
+	 ["debian/locale/fr/LC_MESSAGES/pdfgarage.mo", "usr/share/locale/fr/LC_MESSAGES/pdfgarage.mo", "644"],
     ["README.md", "usr/share/doc/pdfgarage/README.md", "644"],
 ]

@@ -1,7 +1,11 @@
-#!/usr/bin/env python3
-import subprocess
+import gettext
 from urllib.parse import unquote, urlparse
+import subprocess
 from gi.repository import Nautilus, GObject
+
+gettext.bindtextdomain("pdfgarage", "/usr/share/locale")
+gettext.textdomain("pdfgarage")
+_ = gettext.gettext
 
 
 class PdfGarageMenuProvider(GObject.GObject, Nautilus.MenuProvider):
@@ -24,8 +28,8 @@ class PdfGarageMenuProvider(GObject.GObject, Nautilus.MenuProvider):
 
         merge_item = Nautilus.MenuItem(
             name="PdfGarageMenuProvider::merge",
-            label="Merge",
-            tip="Merge all PDFs in this folder",
+            label=_("Merge into single PDF file"),
+            tip=_("Merge all PDFs in this folder"),
         )
         merge_item.connect("activate", self.merge, folder)
         submenu.append_item(merge_item)
